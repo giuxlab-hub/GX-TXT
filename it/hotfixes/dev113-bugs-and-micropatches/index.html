@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GX-TXT DEV113 — Bug, estensioni e micropatch</title>
+<meta name="description" content="Registro delle correzioni e delle estensioni distribuite dopo GX-TXT 0.9.8.10-dev-113 P000, revisione desktop 2.">
+<link rel="canonical" href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev113-bugs-and-micropatches/">
+<link rel="alternate" hreflang="en" href="https://giuxlab-hub.github.io/GX-TXT/hotfixes/dev113-bugs-and-micropatches/">
+<link rel="alternate" hreflang="it" href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev113-bugs-and-micropatches/">
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/hotfixes.css">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<style>
+.issues{margin:2rem 0}.issues h2{margin:0 0 .7rem}
+.table-wrap{max-width:100%;overflow-x:auto;border:1px solid #546173;border-radius:8px}
+table{width:100%;border-collapse:collapse;min-width:720px;line-height:1.55}
+th,td{padding:.72rem .85rem;text-align:left;vertical-align:top;border-bottom:1px solid #546173}
+thead th{white-space:nowrap}td p{margin:.28rem 0 .35rem}
+th[scope=row]{white-space:nowrap}.minor{opacity:.82;font-size:.88em}
+.digest code{overflow-wrap:anywhere;word-break:break-word;font-size:.82em}
+.note-block{border-left:3px solid #789ab6;padding:.5rem 1rem;margin:1.2rem 0}
+a{overflow-wrap:anywhere}.page-meta{opacity:.8}
+</style>
+</head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><div class="wrap header">
+<a class="brand" href="../../../it/"><strong>GX-TXT</strong></a>
+<nav><a href="../../../it/releases/">Release</a><a href="https://github.com/giuxlab-hub/GX-TXT">GitHub</a></nav>
+<div class="lang"><a href="https://giuxlab-hub.github.io/GX-TXT/hotfixes/dev113-bugs-and-micropatches/" hreflang="en">EN</a> / <a href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev113-bugs-and-micropatches/" hreflang="it">IT</a></div>
+</div></header>
+<main id="main"><section class="wrap hotfix-hero">
+<div class="tag">GX-TXT · DEV113 P000 · Registro post-release</div>
+<h1>DEV113 — Bug, estensioni e micropatch</h1>
+<p class="lead">Registro delle correzioni e delle estensioni distribuite dopo GX-TXT 0.9.8.10-dev-113 P000, revisione desktop 2.</p>
+<p class="page-meta">Ultimo aggiornamento: 7 dicembre 2026.</p>
+<p><a href="https://giuxlab-hub.github.io/GX-TXT/it/releases/dev113/">Distribuzione ufficiale DEV113 e download</a> · <a href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev112-r2-p012-bugs-and-micropatches/">Archivio storico DEV112 P012</a></p>
+<div class="note-block"><h2>Base di aggiornamento</h2><p>La DEV113 P000 è la nuova base autonoma. La numerazione delle micropatch prosegue da MP400; la serie precedente, fino a MP399, appartiene alla linea DEV112 P012 di origine. Non riapplicare le micropatch P012 a DEV113.</p></div>
+<section class="issues"><h2>Registro dei report</h2>
+<p id="publication-summary">0 micropatch DEV113 pubblicate. Correzioni ed estensioni funzionali sono classificate separatamente.</p>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Descrizione ed evidenze</th><th>Stato</th><th>Micropatch</th></tr></thead><tbody id="report-rows"><tr id="empty-reports"><td colspan="4">Nessuna correzione o estensione ancora pubblicata per DEV113.</td></tr></tbody></table></div></section>
+<section class="issues"><h2>Micropatch disponibili</h2>
+<div class="table-wrap"><table><thead><tr><th>MP</th><th>Contenuto e applicazione</th><th>Download / SHA-256</th></tr></thead><tbody id="patch-rows"><tr id="empty-patches"><td colspan="3">Nessuna correzione o estensione ancora pubblicata per DEV113.</td></tr></tbody></table></div></section>
+<section class="issues"><h2>Installazione delle micropatch</h2>
+<ol><li>Usare la base DEV113 P000, revisione desktop 2, e applicare le micropatch del framework pubblicate in ordine numerico, rispettando le dipendenze dichiarate. Le eventuali patch dei sorgenti Compute Node saranno indicate separatamente.</li><li>Chiudere GX-TXT e completare i Job prima di aggiornare il framework. Conservare una copia dei file interessati e verificare lo SHA-256 dello ZIP scaricato.</li><li>Se presenti, leggere DEPENDENCIES.json e installare i pacchetti nativi inclusi in dependencies/ mediante Plugin Manager, nell’ordine dichiarato. Verificare ID, versione e SHA-256 delle dipendenze; le preimmagini della micropatch si riferiscono allo stato successivo all’installazione delle dipendenze.</li><li>Verificare PREIMAGE-SHA256SUMS.txt e PREIMAGE-ABSENT.txt prima di sostituire i file. Copiare soltanto i file sostitutivi completi nelle rispettive posizioni relative alla directory framework, mantenendo i permessi eseguibili. Se lo ZIP usa files/, i percorsi interni a files/ sono relativi al framework. Non copiare manifest, checksum o archivi delle dipendenze nel framework.</li><li>Verificare le postimmagini con SHA256SUMS.txt. In caso di mancata corrispondenza, non proseguire con la patch successiva.</li></ol></section>
+</section></main>
+<footer><div class="wrap"><p>GX-TXT — Giux-Lab · GNU GPL-3.0-or-later</p></div></footer>
+</body></html>
