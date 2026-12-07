@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GX-TXT 0.9.8.10-dev-113 — distribuzione completa di sviluppo</title>
+<meta name="description" content="Distribuzione autonoma per Debian 13 amd64: framework con 190 moduli, 15 demo opzionali, 41 generatori pubblici e strumenti di calcolo distribuito.">
+<link rel="canonical" href="https://giuxlab-hub.github.io/GX-TXT/it/releases/dev113/">
+<link rel="alternate" hreflang="it" href="https://giuxlab-hub.github.io/GX-TXT/it/releases/dev113/">
+<link rel="alternate" hreflang="en" href="https://giuxlab-hub.github.io/GX-TXT/releases/dev113/">
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/hotfixes.css">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header><div class="wrap header">
+<a class="brand" href="../../../it/" aria-label="GX-TXT"><span class="logo" aria-hidden="true">GX</span><span><strong>GX-TXT</strong><small>Ambiente scientifico</small></span></a>
+<nav><a href="../">Release</a><a href="https://github.com/giuxlab-hub/GX-TXT">GitHub ↗</a></nav>
+<div class="lang"><a href="https://giuxlab-hub.github.io/GX-TXT/releases/dev113/" hreflang="en">EN</a> / <a href="https://giuxlab-hub.github.io/GX-TXT/it/releases/dev113/" hreflang="it">IT</a></div>
+</div></header>
+<main id="main">
+<section class="wrap hotfix-hero">
+<div class="tag">DEV113 · Release di sviluppo · P000</div>
+<h1>GX-TXT 0.9.8.10-dev-113 — distribuzione completa di sviluppo</h1>
+<p class="lead">Distribuzione autonoma per Debian 13 amd64: framework con 190 moduli, 15 demo opzionali, 41 generatori pubblici e strumenti di calcolo distribuito.</p>
+<p>DEV113 consolida la linea di sviluppo P012 in una nuova distribuzione completa, con patch level 000. Non è necessario riapplicare le micropatch di DEV112-r2.</p>
+<ul class="hotfix-list"><li>Compute Node: provider modulari, profili Scratch/Results, autorizzazioni per installazione, esecuzione remota Python e Octave e Private Development Nodes.</li><li>Mathematics Compatibility 1.0.0: recupero opzionale dei dati storici mediante il pacchetto Debian dedicato.</li><li>MCP Server 0.2.1, librerie di ingegneria incluse e nuovi workflow scientifici.</li><li>Revisione desktop 2: include la configurazione guidata Script Module Builder (MP218) e la correzione di Mathematics Explorer File Open (Bug 213/MP134).</li></ul>
+<div class="buttons"><a class="button primary" href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt_0.9.8.10.dev113-2_amd64.deb">Scarica il pacchetto Debian ↓</a>
+<a class="button secondary" href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt_dev113_graphical_installer.tar.gz">Installer grafico ↓</a>
+<a class="button secondary" href="https://github.com/giuxlab-hub/GX-TXT/releases/tag/v0.9.8.10-dev-113">Release GitHub ↗</a>
+<a class="button secondary" href="https://github.com/giuxlab-hub/GX-TXT/tree/release/dev113">Sorgenti pubblici ↗</a></div>
+<p>Installare il pacchetto desktop con APT, selezionando i componenti opzionali desiderati. Compute Node e MCP Server hanno configurazioni di servizio separate. Per un’installazione in una cartella separata utilizzare l’installer grafico. Conservare le Sessioni e le librerie personali esistenti.</p>
+<p>GitHub sostituisce ~ con . nei nomi dei file Debian; i byte e il campo Version interno rimangono invariati. Verificare i download con sha256sum -c SHA256SUMS.</p>
+<h2>Pacchetti e archivi originali</h2>
+<div class="table-wrap"><table><thead><tr><th>Componente</th><th>Download / SHA-256</th><th>Dimensione</th></tr></thead><tbody><tr><td>Desktop GX-TXT (base)</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt_0.9.8.10.dev113-2_amd64.deb">gxtxt_0.9.8.10.dev113-2_amd64.deb</a><p class="digest"><code>SHA-256: 16d3e7da27c3294fe5e88a9380fb20a380bf8280014bffb8e9178922b6f498bb</code></p></td><td>101.66 MiB</td></tr><tr><td>Demo opzionali</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt-demos_0.9.8.10.dev113-2_all.deb">gxtxt-demos_0.9.8.10.dev113-2_all.deb</a><p class="digest"><code>SHA-256: 0b199ea5fa8dc90ac00e71f7ae382ec282ee71b28c85b7a02881f6ea91e495ba</code></p></td><td>0.97 MiB</td></tr><tr><td>Session Generators (41)</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt-generators_0.9.8.10.dev113-2_all.deb">gxtxt-generators_0.9.8.10.dev113-2_all.deb</a><p class="digest"><code>SHA-256: 3a215f795177a847331362281f5133b973474f396d17c2a9505e73ff6d36cb53</code></p></td><td>68.72 MiB</td></tr><tr><td>Compute Node</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt-compute-node_0.9.8.10.dev113-1_amd64.deb">gxtxt-compute-node_0.9.8.10.dev113-1_amd64.deb</a><p class="digest"><code>SHA-256: 3463182cd8f5b8ca2415fca0d77c33e0e1b15d3f78ae3766cb860048d724e59f</code></p></td><td>0.05 MiB</td></tr><tr><td>MCP Server 0.2.1</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt-mcp-server_0.2.1-1_amd64.deb">gxtxt-mcp-server_0.2.1-1_amd64.deb</a><p class="digest"><code>SHA-256: b89997040b8907ea4503f22157780d35ad61a102f45212bce25d874c8562fe60</code></p></td><td>6.59 MiB</td></tr><tr><td>Mathematics Compatibility 1.0.0</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt-mathematics-compat_1.0.0_all.deb">gxtxt-mathematics-compat_1.0.0_all.deb</a><p class="digest"><code>SHA-256: 891c9751815a6a9cd0dafa55684a73e4e12986935ebc81d35c7d46b39bf9558e</code></p></td><td>69.71 MiB</td></tr><tr><td>Installer grafico</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt_dev113_graphical_installer.tar.gz">gxtxt_dev113_graphical_installer.tar.gz</a><p class="digest"><code>SHA-256: 10831feb698bd84740bef2899a30d4a140d3047fcc573bdf339a6a6a47d54071</code></p></td><td>251.24 MiB</td></tr><tr><td>Archivio autonomo del framework</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt_pipeline_dev113_public.tar.gz">gxtxt_pipeline_dev113_public.tar.gz</a><p class="digest"><code>SHA-256: 7396c2a0214fbfb41f21bc2a4b7376c83c4e73e33c470f7d7ab32bca32193a15</code></p></td><td>227.30 MiB</td></tr><tr><td>Sorgenti Compute Node (Git bundle)</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt-dev113-compute-node-source.bundle">gxtxt-dev113-compute-node-source.bundle</a><p class="digest"><code>SHA-256: db6aafd720a647fc55f27f79c084d674176ba1ab8e8e209c30cf97dd99d31605</code></p></td><td>0.15 MiB</td></tr><tr><td>Sorgenti di pacchettizzazione</td><td><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/gxtxt-dev113-packaging-source.tar.gz">gxtxt-dev113-packaging-source.tar.gz</a><p class="digest"><code>SHA-256: 821aca5d8d2fbe281c62a74cc59b982b14e5d05d635a96cc9e4eb97b12f2d7ee</code></p></td><td>0.05 MiB</td></tr></tbody></table></div>
+<p><a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/PUBLIC_MANIFEST.json">PUBLIC_MANIFEST.json</a> · <a href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-113/README_FIRST.md">README_FIRST.md</a></p>
+<p><a href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev112-r2-p012-bugs-and-micropatches/">Archivio storico DEV112-r2 P012 e micropatch</a></p>
+</section>
+</main>
+<footer><div class="wrap"><p>GX-TXT — Giux-Lab · GNU GPL-3.0-or-later</p></div></footer>
+</body></html>
